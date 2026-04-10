@@ -2,3 +2,15 @@
 HOST = "http://127.0.0.1:8181"
 TOKEN = "apiv3_Q8qrqp5ZGz0r526-8It-Vt_KlYUElLdPOU_AijO8DaOeHCo1hpvto_X2kAq-lxgN0Dx3TyQLUylxRsHSyGMMDg"
 DATABASE = "Scada_An_db"
+
+RAW_MEASUREMENT = "Raw_Data"
+ANOMALY_MEASUREMENT = "Anomaly_History"
+
+MODEL_PATH = "data/lstm_scada.keras"
+PREPROCESSOR_PATH = "data/scada_preprocessor.pkl"
+
+TIME_STEPS = 120
+ANOMALY_THRESHOLD = 0.058097
+ROLLING_WINDOW = 5
+WORKER_POLL_SECONDS = 2
+ALERT_WINDOW_SECONDS = 5

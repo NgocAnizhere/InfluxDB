@@ -40,4 +40,4 @@ def start_historical_ingestion(csv_file_path: str):
 
 
 if __name__ == "__main__":
-    start_historical_ingestion("data/test.csv")
+    start_historical_ingestion("data/test_v2.csv")
