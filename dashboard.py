@@ -44,35 +44,73 @@ def sensor_charts():
     st.dataframe(df.tail(5), use_container_width=True)
 
 
+# @st.fragment(run_every=2)
+# def anomaly_panel():
+#     st.subheader("Anomaly History")
+#     anomaly_df = db.query_anomaly_history(limit=50)
+#
+#     if anomaly_df.empty:
+#         st.success("The system is Normal")
+#         st.dataframe(pd.DataFrame(columns=["time", "fault", "error", "is_anomaly"]), use_container_width=True)
+#         return
+#
+#     anomaly_df = anomaly_df.sort_values(by="time", ascending=False)
+#     latest_time = pd.to_datetime(anomaly_df["time"].iloc[0], utc=True).to_pydatetime()
+#     now_utc = datetime.now(timezone.utc)
+#
+#     if latest_time >= now_utc - timedelta(seconds=config.ALERT_WINDOW_SECONDS):
+#         st.error("WARNING: An anomaly has been detected!")
+#         st.markdown(
+#             """
+#             <audio autoplay>
+#               <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+#             </audio>
+#             """,
+#             unsafe_allow_html=True,
+#         )
+#     else:
+#         st.warning("There was an anomaly in the past, but there are currently no new errors.")
+#
+#     st.dataframe(anomaly_df, use_container_width=True)
+
 @st.fragment(run_every=2)
 def anomaly_panel():
     st.subheader("Anomaly History")
+    # Lấy dữ liệu từ InfluxDB
     anomaly_df = db.query_anomaly_history(limit=50)
 
     if anomaly_df.empty:
-        st.success("The system is Normal")
-        st.dataframe(pd.DataFrame(columns=["time", "fault", "error", "is_anomaly"]), use_container_width=True)
+        st.success("Hệ thống đang hoạt động bình thường (Normal)")
+        # Cập nhật tiêu đề cột cho bảng trống để đồng nhất giao diện
+        st.dataframe(pd.DataFrame(columns=["time", "Attack"]), use_container_width=True)
         return
 
+    # 1. Sắp xếp theo thời gian mới nhất
     anomaly_df = anomaly_df.sort_values(by="time", ascending=False)
-    latest_time = pd.to_datetime(anomaly_df["time"].iloc[0], utc=True).to_pydatetime()
+
+    # 2. Chỉ trích xuất 2 cột 'time' và 'is_anomaly', sau đó đổi tên 'is_anomaly' thành 'Attack'
+    # Sử dụng .copy() để tránh cảnh báo SettingWithCopyWarning của Pandas
+    display_df = anomaly_df[["time", "is_anomaly"]].copy()
+    display_df = display_df.rename(columns={"is_anomaly": "Attack"})
+
+    # 3. Logic cảnh báo (vẫn giữ nguyên dựa trên mốc thời gian của dòng đầu tiên)
+    latest_time = pd.to_datetime(display_df["time"].iloc[0], utc=True).to_pydatetime()
     now_utc = datetime.now(timezone.utc)
 
     if latest_time >= now_utc - timedelta(seconds=config.ALERT_WINDOW_SECONDS):
-        st.error("WARNING: An anomaly has been detected!")
+        st.error("CẢNH BÁO: Phát hiện tấn công xâm nhập!")
+        # Phần code audio alert của bạn giữ nguyên ở đây...
         st.markdown(
             """
             <audio autoplay>
-              <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+              <source src="https://actions.google.com/sounds/v1/alarms/emergency_it_is_happening.ogg" type="audio/ogg">
             </audio>
             """,
-            unsafe_allow_html=True,
+            unsafe_allow_html=True
         )
-    else:
-        st.warning("There was an anomaly in the past, but there are currently no new errors.")
 
-    st.dataframe(anomaly_df, use_container_width=True)
-
+    # 4. Hiển thị bảng đã lọc và đổi tên
+    st.dataframe(display_df, use_container_width=True)
 
 sensor_charts()
 anomaly_panel()

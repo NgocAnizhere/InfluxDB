@@ -15,6 +15,10 @@ CAT_COLUMNS = [
 
 ZERO_VAR_COLS = ["P401", "P404", "P502", "P601", "P603"]
 
+MISSING_COLS_TO_DROP = [
+    "MV101", "AIT201", "MV201", "P201", "P202", "P204", "MV303"
+]
+
 
 class ScadaPreprocessor:
     def __init__(self, preprocessor_path: str = config.PREPROCESSOR_PATH, rolling_window: int = config.ROLLING_WINDOW):
@@ -32,6 +36,10 @@ class ScadaPreprocessor:
         for col in ("time", "Timestamp", "Normal/Attack"):
             if col in df.columns:
                 df = df.drop(columns=[col])
+
+        existing_missing = [col for col in MISSING_COLS_TO_DROP if col in df.columns]
+        if existing_missing:
+            df = df.drop(columns=existing_missing)
 
         existing_drop = [col for col in ZERO_VAR_COLS if col in df.columns]
         if existing_drop:

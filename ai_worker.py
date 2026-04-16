@@ -4,6 +4,7 @@ import pandas as pd
 import tensorflow as tf
 import keras
 from keras.layers import Dense
+import csv
 
 import config
 from database_manager import InfluxDBManager
@@ -57,6 +58,13 @@ def run_worker():
 
             error_value = compute_reconstruction_error(model, window_input)
             print(f"[AI Worker] Latest reconstruction error: {error_value:.6f}")
+
+###########################
+            with open('inference_errors_log.csv', 'a', newline='') as f:
+                writer = csv.writer(f)
+                # Lưu thời gian và error_value
+                writer.writerow([pd.to_datetime(raw_df["time"].iloc[-1]), error_value])
+###########################
 
             if error_value > config.ANOMALY_THRESHOLD:
                 event_time = pd.to_datetime(raw_df["time"].iloc[-1]).to_pydatetime()
