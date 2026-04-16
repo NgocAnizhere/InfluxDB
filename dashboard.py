@@ -80,7 +80,7 @@ def anomaly_panel():
     anomaly_df = db.query_anomaly_history(limit=50)
 
     if anomaly_df.empty:
-        st.success("Hệ thống đang hoạt động bình thường (Normal)")
+        st.success("The system is Normal")
         # Cập nhật tiêu đề cột cho bảng trống để đồng nhất giao diện
         st.dataframe(pd.DataFrame(columns=["time", "Attack"]), use_container_width=True)
         return
@@ -98,7 +98,7 @@ def anomaly_panel():
     now_utc = datetime.now(timezone.utc)
 
     if latest_time >= now_utc - timedelta(seconds=config.ALERT_WINDOW_SECONDS):
-        st.error("CẢNH BÁO: Phát hiện tấn công xâm nhập!")
+        st.error("WARNING: An anomaly has been detected!")
         # Phần code audio alert của bạn giữ nguyên ở đây...
         st.markdown(
             """
