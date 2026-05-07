@@ -44,15 +44,38 @@ def run_worker():
     print(f"[AI Worker] Threshold: {config.ANOMALY_THRESHOLD}")
 
     while True:
+        # try:
+        #     raw_df = db.query_raw_data(limit=config.TIME_STEPS)
+        #     if raw_df.empty or len(raw_df) < config.TIME_STEPS:
+        #         print("[AI Worker] Waiting for enough raw data...")
+        #         time.sleep(config.WORKER_POLL_SECONDS)
+        #         continue
+        #
+        #     raw_df = raw_df.sort_values(by="time")
+        #     transformed = preprocessor.preprocess(raw_df)
+        #     window = transformed[-config.TIME_STEPS:]
+        #     window_input = np.expand_dims(window, axis=0)
+        #
+        #     error_value = compute_reconstruction_error(model, window_input)
         try:
-            raw_df = db.query_raw_data(limit=config.TIME_STEPS)
-            if raw_df.empty or len(raw_df) < config.TIME_STEPS:
-                print("[AI Worker] Waiting for enough raw data...")
+            # Tính toán số lượng records cần thiết (120 + 5 - 1 = 124)
+            required_records = config.TIME_STEPS + config.ROLLING_WINDOW - 1
+
+            # Lấy dư ra 4 records để lấp đầy rolling window
+            raw_df = db.query_raw_data(limit=required_records)
+
+            # Chặn inference nếu DB chưa tích luỹ đủ 124 bản ghi
+            if raw_df.empty or len(raw_df) < required_records:
+                print(f"[AI Worker] Waiting for enough raw data (need {required_records} records)...")
                 time.sleep(config.WORKER_POLL_SECONDS)
                 continue
 
             raw_df = raw_df.sort_values(by="time")
+
+            # Tiền xử lý toàn bộ tập dữ liệu (DSP & Scaling)
             transformed = preprocessor.preprocess(raw_df)
+
+            # Chỉ lấy đúng 120 steps cuối cùng (đã mượt) đẩy vào model ML
             window = transformed[-config.TIME_STEPS:]
             window_input = np.expand_dims(window, axis=0)
 
